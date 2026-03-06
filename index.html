@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbit Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="title">// Orbit Gallery</div>
+
+  <div class="scene" id="scene">
+    <canvas id="particles"></canvas>
+    <div class="orbit-ring"></div>
+    <div class="hub" id="hub">
+      <img class="hub-img" id="hubImg" src="" alt="">
+      <span class="count" id="count">0</span>
+      <span class="label" id="hubLabel">members</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="addBtn">+ Add Image</button>
+    <button class="btn danger" id="removeBtn">− Remove Last</button>
+    <button class="btn" id="pauseBtn">Pause</button>
+    <button class="btn" id="resetBtn">Reset Focus</button>
+  </div>
+
+  <div class="speed-control">
+    <label>Speed</label>
+    <input type="range" id="speedSlider" min="0.1" max="3" step="0.1" value="1">
+  </div>
+
+  <div class="hint">drag to spin · click to focus</div>
+
+<script src="main.js"></script>
+</body>
+</html>

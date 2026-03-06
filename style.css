@@ -1,0 +1,271 @@
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #080808;
+      --accent: #00ffcc;
+      --accent2: #ff3cac;
+      --dim: rgba(255,255,255,0.06);
+      --ring: rgba(0,255,204,0.15);
+    }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* bg noise grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 40px;
+      opacity: 0.7;
+      z-index: 10;
+    }
+
+    .scene {
+      position: relative;
+      width: 500px;
+      height: 500px;
+      z-index: 10;
+    }
+
+    /* orbit ring visual */
+    .orbit-ring {
+      position: absolute;
+      inset: 30px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0,255,204,0.12);
+      pointer-events: none;
+      animation: spin-ring 30s linear infinite;
+    }
+
+    @keyframes spin-ring {
+      to { transform: rotate(360deg); }
+    }
+
+    /* center hub */
+    .hub {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #111 60%, #0a0a0a);
+      border: 1.5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      box-shadow: 0 0 20px rgba(0,255,204,0.2), inset 0 0 20px rgba(0,0,0,0.5);
+      transition: all 0.3s ease;
+      cursor: default;
+    }
+
+    .hub .count {
+      font-family: 'Space Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .hub .label {
+      font-size: 8px;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .hub.focused {
+      width: 120px;
+      height: 120px;
+      border-color: var(--accent2);
+      box-shadow: 0 0 40px rgba(255,60,172,0.3);
+    }
+
+    /* focused image in center */
+    .hub-img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .hub-img.visible { opacity: 1; }
+
+    /* orbit items */
+    .img-item {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      overflow: hidden;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: box-shadow 0.3s ease, opacity 0.4s ease, filter 0.4s ease;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .img-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .img-item:hover {
+      box-shadow: 0 0 18px rgba(0,255,204,0.5);
+      border-color: var(--accent);
+      z-index: 30;
+    }
+
+    .img-item.dimmed {
+      opacity: 0.25;
+      filter: grayscale(80%);
+    }
+
+    .img-item.active {
+      border-color: var(--accent2);
+      box-shadow: 0 0 24px rgba(255,60,172,0.6);
+      opacity: 1;
+      filter: none;
+    }
+
+    /* tooltip */
+    .tooltip {
+      position: absolute;
+      bottom: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.85);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      border: 1px solid rgba(0,255,204,0.2);
+    }
+
+    .img-item:hover .tooltip { opacity: 1; }
+
+    /* particle canvas */
+    #particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* controls */
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 36px;
+      z-index: 10;
+    }
+
+    .btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding: 9px 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0,255,204,0.05);
+    }
+
+    .btn.danger:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      background: rgba(255,60,172,0.05);
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      z-index: 10;
+    }
+
+    .speed-control label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100px;
+      height: 2px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    /* drag hint */
+    .hint {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: rgba(255,255,255,0.15);
+      letter-spacing: 0.15em;
+      margin-top: 10px;
+      z-index: 10;
+      text-transform: uppercase;
+    }
